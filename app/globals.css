@@ -1,0 +1,7 @@
+@import 'tailwindcss';
+
+/*
+ * Phase 0: Tailwind is wired up, but no ScAile design tokens live here yet.
+ * The full @theme token block (colors, fonts, radii) lands in Phase 1.
+ * See ARCHITECTURE.md 9.1.
+ */

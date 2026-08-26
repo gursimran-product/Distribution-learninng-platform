@@ -1,0 +1,15 @@
+.next/
+node_modules/
+out/
+coverage/
+pnpm-lock.yaml
+next-env.d.ts
+supabase/
+
+# Source-of-truth product documents and the reference prototype.
+# These are inputs to the build, not build artefacts. Formatting churn on them
+# makes real content changes hard to spot in review.
+discovery_prd.md
+solution_prd.md
+scaile_prototype_functional_spec.md
+scaile_prototype.html

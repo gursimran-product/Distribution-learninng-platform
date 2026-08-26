@@ -1,0 +1,51 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# next
+.next/
+out/
+build/
+next-env.d.ts
+
+# production
+dist/
+
+# env - never commit real secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# testing
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+
+# supabase local stack
+supabase/.branches/
+supabase/.temp/
+supabase/.env
+
+# vercel
+.vercel/
+
+# typescript
+*.tsbuildinfo
+
+# sentry
+.sentryclirc
+
+# editor / os
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*

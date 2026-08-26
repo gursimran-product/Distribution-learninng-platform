@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Placeholder values so the build can run without real secrets.
+  # Nothing in Phase 0 reads these at build time; they exist so later phases
+  # do not silently start requiring production credentials in CI.
+  NEXT_PUBLIC_SITE_URL: http://localhost:3000
+  NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+
+jobs:
+  verify:
+    name: Typecheck, lint, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Check formatting
+        run: pnpm format:check
+
+      - name: Build
+        run: pnpm build
+
+      # Phase 0 acceptance criterion: no server-only secret may reach the
+      # browser bundle. This greps the built client output for the literal
+      # variable names and fails if any appears.
+      - name: Assert no server secrets in client bundle
+        run: |
+          set -euo pipefail
+          LEAKED=0
+          for VAR in SUPABASE_SERVICE_ROLE_KEY RESEND_API_KEY SENTRY_AUTH_TOKEN UPSTASH_REDIS_REST_TOKEN; do
+            if grep -rq "$VAR" .next/static/ 2>/dev/null; then
+              echo "::error::$VAR appears in the client bundle (.next/static)"
+              LEAKED=1
+            fi
+          done
+          if [ "$LEAKED" -eq 1 ]; then exit 1; fi
+          echo "No server-only secrets found in the client bundle."

@@ -1,0 +1,25 @@
+# Normalise line endings to LF in the repository and on checkout.
+#
+# Prettier is configured with `endOfLine: 'lf'` and CI runs on Linux. Without
+# this, a Windows checkout rewrites files to CRLF and `pnpm format:check`
+# fails locally while passing in CI.
+* text=auto eol=lf
+
+# Binary assets: never touch.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+
+# Generated: collapse in review, exclude from language stats.
+pnpm-lock.yaml linguist-generated=true -diff
+lib/types/database.ts linguist-generated=true
+
+# The reference prototype is documentation, not source.
+scaile_prototype.html linguist-documentation=true
