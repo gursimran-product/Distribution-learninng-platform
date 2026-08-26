@@ -1,6 +1,6 @@
 # ScAile — Build Progress
 
-Last updated: 2026-08-26 (Phase 6 complete)
+Last updated: 2026-08-26 (Phase 8 code-only items started, out of order)
 
 Read `IMPLEMENTATION_PLAN.md` for full phase definitions. This file is the fast-resume
 pointer: what's done, what's next, and anything blocking that needs the user.
@@ -15,8 +15,9 @@ pointer: what's done, what's next, and anything blocking that needs the user.
 | 3 — Data Layer              | Done, verified against the live Supabase project                               |
 | 4 — Education, Public Path  | Done, verified in browser + curl                                               |
 | 5 — Authentication and Gate | Core done (see Phase 5 scope note below) — Google OAuth, rate limiting stubbed |
-| 6 — Video Playback/Progress | **Done**, verified in browser against the live database                        |
-| 7–8                         | Not started — **Phase 7 next up**                                              |
+| 6 — Video Playback/Progress | Done, verified in browser against the live database                        |
+| 7 — Newsletter/Analytics    | Not started — blocked on Resend + PostHog accounts (see below)                |
+| 8 — Hardening/Launch        | Started out of order (see notes below) — 3 code-only items done               |
 
 ## Phase 6 notes (read this first)
 
@@ -110,11 +111,43 @@ Manually verified end-to-end in Chrome against the live database this session:
 
 `pnpm verify` (typecheck, lint, format, build) and `pnpm test` are both green.
 
-## Next up: Phase 7 — Newsletter and Analytics
+## Phase 7 — Newsletter and Analytics (not started)
 
 Double opt-in newsletter (table already exists from Phase 3, `NewsletterForm` currently stubs
 capture client-side only), Resend integration, PostHog analytics. Full detail in
-`IMPLEMENTATION_PLAN.md` Phase 7.
+`IMPLEMENTATION_PLAN.md` Phase 7. Blocked on Resend + PostHog accounts and a linked Vercel
+project — user chose to defer this and jump to Phase 8's code-only items instead.
+
+## Phase 8 — Hardening and Launch (started out of order, ahead of Phase 7)
+
+The plan's dependency graph has Phase 8 depend on Phase 7, but the user asked to skip 7 for now
+and pull forward the Phase 8 items that need no new accounts. Done this session:
+
+- **CSP nonces** (`proxy.ts`) — script-src nonces scoped to `/account` and `/education` (the
+  only routes with per-user data and already dynamically rendered); static marketing routes
+  (`/`, `/community`, `/events`, ...) keep the prior `'unsafe-inline'`/`'unsafe-eval'`
+  placeholder rather than losing static generation, since nonces require dynamic rendering on
+  every page that uses them and Phase 8's own Lighthouse budget for `/` depends on it staying
+  static. `style-src` keeps `'unsafe-inline'` everywhere — several components
+  (`ModuleProgressBar`, `Hero`, `Avatar`, `opengraph-image`) set the `style` attribute directly,
+  which CSP nonces cannot cover (they only apply to `<style>`/`<script>` elements, not the
+  `style=""` attribute). Verified live: started the dev server, curled `/` and `/education`,
+  confirmed the nonce value in the CSP header matches the `nonce="..."` attribute Next actually
+  attached to its hydration `<script>` tags in the rendered HTML.
+- **Service-role key leak check** — already clean by construction (`lib/env.ts` imports
+  `server-only`; only `scripts/seed.ts` and `tests/integration/rls.test.ts` reference the key).
+  Confirmed with a grep across `.next/static` after a production build — no match.
+- **Dependency audit** — `pnpm audit` (prod and full) both report zero known vulnerabilities.
+
+Not started, and each needs either new tooling or something only the user can do:
+
+- axe-core across every route + full keyboard walkthrough + 5-browser E2E suite — needs
+  Playwright and `@axe-core/playwright` installed (user declined this session; revisit when
+  ready to invest in test infra).
+- Screen reader pass, Lighthouse CI wiring, contrast audit — largely manual/tooling setup.
+- Content backlog (real video IDs for modules 01/07/08/09), custom domain/DNS/SSL, Supabase
+  paid tier, Sentry, uptime monitoring, backup/restore rehearsal — all account/content work for
+  the user.
 
 ## Blocked on user (accounts)
 
