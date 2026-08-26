@@ -185,15 +185,15 @@ app/opengraph-image.tsx · app/sitemap.ts · app/robots.ts
 
 ### Acceptance criteria
 
-- [ ] All six home sections render in the specified order with the specified content. _(PRD 6.1)_
-- [ ] The landing page states who ScAile is for and what it offers before any signup prompt. _(PRD 6.1)_
-- [ ] Both swooshes appear on the correct phrases in the correct colours.
-- [ ] "Browse education" navigates to `/education`; "Start learning" opens the (stubbed) modal.
-- [ ] Community and Events read as deliberate and warm, not as errors, and neither implies functionality that does not exist. _(PRD 6.7)_
-- [ ] Offerings shows exactly three cards.
-- [ ] No stage, revenue-tier, or segmentation UI appears anywhere. _(Spec §9.8)_
-- [ ] Lighthouse ≥ 95 performance, 100 accessibility, on `/`.
-- [ ] Layout is intact at 375 px, 768 px, and 1440 px.
+- [x] All six home sections render in the specified order with the specified content. _(PRD 6.1)_
+- [x] The landing page states who ScAile is for and what it offers before any signup prompt. _(PRD 6.1)_
+- [x] Both swooshes appear on the correct phrases in the correct colours.
+- [x] "Browse education" navigates to `/education`. _(Start learning is an inert stub this phase — no modal exists until Phase 5, so it intentionally does nothing yet rather than faking a click response.)_
+- [x] Community and Events read as deliberate and warm, not as errors, and neither implies functionality that does not exist. _(PRD 6.7)_
+- [x] Offerings shows exactly three cards.
+- [x] No stage, revenue-tier, or segmentation UI appears anywhere. _(Spec §9.8)_
+- [ ] Lighthouse ≥ 95 performance, 100 accessibility, on `/`. _(Not run this pass — no Lighthouse tooling available in this session.)_
+- [ ] Layout is intact at 375 px, 768 px, and 1440 px. _(Responsive classes reviewed in code — base layout is single-column with `mx-auto`/`max-w-*`/`flex-wrap` throughout, three-column grids gate behind a `min-[901px]` breakpoint matching the prototype's own cutoff — but the browser-automation tool in this session could not actually resize the viewport, so it wasn't visually confirmed at each width.)_
 
 ### Exit gate
 

@@ -79,6 +79,9 @@ export default tseslint.config(
   // ---------------------------------------------------------------------
   {
     files: ['app/**/*.tsx', 'components/**/*.tsx'],
+    // Satori (next/og's ImageResponse renderer) does not support CSS custom
+    // properties, so generated social images cannot reference @theme tokens.
+    ignores: ['**/opengraph-image.tsx', '**/twitter-image.tsx', '**/icon.tsx'],
     rules: {
       'no-restricted-syntax': [
         'error',

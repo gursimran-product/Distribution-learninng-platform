@@ -17,7 +17,7 @@ export function SiteHeader() {
               </span>
               le
             </div>
-            <div className="mt-0.5 hidden font-mono text-[9.5px] tracking-[0.1em] text-ink-faint uppercase sm:block">
+            <div className="mt-0.5 hidden font-mono text-[9.5px] tracking-[0.1em] text-ink-faint uppercase min-[901px]:block">
               Scale what you already built
             </div>
           </div>

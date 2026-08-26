@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Fraunces, Manrope, IBM_Plex_Mono } from 'next/font/google';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { siteUrl } from '@/lib/siteUrl';
 import './globals.css';
 
 const fraunces = Fraunces({
@@ -27,6 +28,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: 'ScAile',
   description:
     'A learning and community platform teaching micro SaaS founders the full skill of distribution.',
