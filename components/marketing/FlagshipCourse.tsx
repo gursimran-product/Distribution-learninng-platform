@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { buttonClasses } from '@/components/ui/Button';
+import { FlagshipResumeCard } from '@/components/marketing/FlagshipResumeCard';
 
 const PHASES = [
   {
@@ -63,6 +64,8 @@ export function FlagshipCourse() {
       >
         See the full course
       </Link>
+
+      <FlagshipResumeCard />
     </div>
   );
 }

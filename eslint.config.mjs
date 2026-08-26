@@ -81,7 +81,15 @@ export default tseslint.config(
     files: ['app/**/*.tsx', 'components/**/*.tsx'],
     // Satori (next/og's ImageResponse renderer) does not support CSS custom
     // properties, so generated social images cannot reference @theme tokens.
-    ignores: ['**/opengraph-image.tsx', '**/twitter-image.tsx', '**/icon.tsx'],
+    // SocialButton renders Google's official brand mark, whose colour is
+    // fixed by Google's brand guidelines, not a decision this design system
+    // owns — it isn't a token candidate at all.
+    ignores: [
+      '**/opengraph-image.tsx',
+      '**/twitter-image.tsx',
+      '**/icon.tsx',
+      '**/SocialButton.tsx',
+    ],
     rules: {
       'no-restricted-syntax': [
         'error',

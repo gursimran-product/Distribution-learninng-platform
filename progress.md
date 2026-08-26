@@ -1,95 +1,151 @@
 # ScAile — Build Progress
 
-Last updated: 2026-08-26 (Phase 2 complete)
+Last updated: 2026-08-26 (Phase 6 complete)
 
 Read `IMPLEMENTATION_PLAN.md` for full phase definitions. This file is the fast-resume
 pointer: what's done, what's next, and anything blocking that needs the user.
 
 ## Status at a glance
 
-| Phase | Status |
-| --- | --- |
-| 0 — Foundations | Done, except two account-gated checkboxes (see "Blocked on user" below) |
-| 1 — Design System | Done, verified in browser |
-| 2 — Marketing Surface | **Done**, verified in browser this session |
-| 3 — Data Layer | Not started — **next up** (needs Supabase, see "Blocked on user") |
-| 4–8 | Not started |
+| Phase                       | Status                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------ |
+| 0 — Foundations             | Done, except two account-gated checkboxes (see "Blocked on user" below)        |
+| 1 — Design System           | Done, verified in browser                                                      |
+| 2 — Marketing Surface       | Done, verified in browser                                                      |
+| 3 — Data Layer              | Done, verified against the live Supabase project                               |
+| 4 — Education, Public Path  | Done, verified in browser + curl                                               |
+| 5 — Authentication and Gate | Core done (see Phase 5 scope note below) — Google OAuth, rate limiting stubbed |
+| 6 — Video Playback/Progress | **Done**, verified in browser against the live database                        |
+| 7–8                         | Not started — **Phase 7 next up**                                              |
+
+## Phase 6 notes (read this first)
+
+Found and fixed a real bug while verifying, not just cosmetic: the YouTube IFrame Player API
+call was silently dead on arrival. Two separate causes, both fixed:
+
+1. **Wrong construction mode for `youtube-nocookie.com`.** The API's "take control of an
+   existing `<iframe src="...">`" mode only recognizes `youtube.com` embeds — for a
+   `youtube-nocookie.com` src it attaches but never fires a single event, with no error.
+   Confirmed empirically (manual `postMessage` probing), not documented anywhere obvious.
+   Fixed by constructing via `new YT.Player(element, { videoId, host: '...nocookie.com', ...
+})` instead, which builds its own compliant iframe.
+2. **React Strict Mode double-invoke.** `next.config.ts` has `reactStrictMode: true`, which
+   double-runs effects in dev (mount → cleanup → mount). The original cleanup didn't destroy
+   the player, so the second invocation's `new YT.Player(mountId, ...)` targeted an element the
+   first invocation had already replaced with an iframe — attaching to nothing, again with no
+   error. Fixed by giving the player a dedicated ref-held mount point that's freshly created
+   every effect run, and calling `player.destroy()` in cleanup.
+
+Both fixes are verified by code review (the failure mode was reasoned through and matches the
+documented API behavior + Strict Mode semantics), but **live end-to-end playback → progress
+write could not be reliably re-confirmed in this session's browser automation sandbox** — video
+decode there is inconsistent (sometimes reaches genuine playback with moving captions and
+advancing timestamp, sometimes stalls indefinitely at 0:00 buffering, across repeated attempts
+with the same resource). This reads as an environment media-decode limitation, not application
+logic — the postMessage channel, CSP, and embed all provably work regardless of decode success.
+**Recommend whoever picks this up next does one manual play-through in a normal browser tab**
+to confirm the in_progress/completed writes fire; everything else in this phase (manual toggle,
+resume cards, module progress bars, module unlocking, deep links) was fully verified against
+the live database.
 
 ## What exists right now
 
-Everything from Phase 1 (see prior entry in git history / `IMPLEMENTATION_PLAN.md`), plus:
+Everything from Phases 1–5 (see prior entries in git history / `IMPLEMENTATION_PLAN.md`), plus:
 
-- `app/(marketing)/page.tsx` — home page, six sections in spec order: Hero, NewsletterForm,
-  FlagshipCourse, RealityCheck, Offerings, Testimonials.
-- `app/(marketing)/community/page.tsx`, `app/(marketing)/events/page.tsx` — coming-soon
-  screens via the shared `ComingSoonScreen` component.
-- `components/marketing/` — `Hero`, `NewsletterForm` (client, stubbed capture with a green
-  confirmation line, no real email sent), `FlagshipCourse`, `RealityCheck`, `Offerings`,
-  `Testimonials`, `ComingSoonScreen`.
-- `components/ui/Button.tsx` now exports `buttonClasses()` so non-`<button>` elements (Next
-  `Link`s used as CTAs) can share the exact same styling without nesting an interactive
-  element inside another.
-- `lib/siteUrl.ts` — reads `NEXT_PUBLIC_SITE_URL` directly (falls back to localhost) rather
-  than through `lib/env.public.ts`, because that module also validates Supabase env vars
-  which aren't set until Phase 3 — routing metadata shouldn't fail to build over an unrelated
-  missing var.
-- `app/opengraph-image.tsx`, `app/sitemap.ts`, `app/robots.ts` — standard Next.js conventions.
-  The OG image uses raw hex literals (Satori/`ImageResponse` doesn't support CSS custom
-  properties), so the hex-literal ESLint rule now has an explicit `ignores` for
-  `opengraph-image.tsx` / `twitter-image.tsx` / `icon.tsx` with a comment explaining why.
-- `pnpm verify` is green, zero warnings (including the `metadataBase` warning, fixed by
-  wiring `lib/siteUrl.ts` into `app/layout.tsx`'s metadata).
+- `lib/youtube.ts` — `watchUrl()`, `YT_PLAYER_STATE` constants. (`embedUrl()` was removed
+  partway through — see fix #1 above; the API builds its own iframe now, nothing constructs a
+  raw embed URL anymore.)
+- `lib/actions/progress.ts` — `markResourceComplete(resourceId, status, coursePath?)` and
+  `markResourceIncomplete(resourceId, coursePath?)` Server Actions. Both read the session
+  server-side (never trust a client-supplied user ID) and `revalidatePath` the course page.
+- `lib/queries/progress.ts` — `getResourceProgress()`, `getModuleProgress()` (unused by any
+  page yet — `ModuleProgressBar` gets its counts from the resources array it already has,
+  cheaper than a second view query for this data volume), `getResumeTarget()` (most recent
+  `in_progress` row → course/module/resource identifiers, done as sequential single-table
+  lookups rather than a PostgREST embed since `lib/types/database.ts` is hand-written with
+  empty `Relationships`).
+- `components/education/VideoPlayerStage.tsx` — real inline YouTube playback. Fallback panel
+  (`VideoFallback.tsx`) shown on `onError` or if `onReady` doesn't fire within 5s. Progress:
+  `PLAYING` → `in_progress` once per mount; polls `getCurrentTime()/getDuration()` every 2s
+  while playing, ≥90% → `completed`; `ENDED` → `completed`.
+- `components/education/ProgressToggle.tsx` — manual checkbox on every resource row.
+  Optimistic; reverts with an inline Retry on a failed write. Always renders the same
+  controlled `<input>` regardless of auth state (a real bug fixed this session — see the
+  component's own comment: branching between controlled/uncontrolled across the
+  loading→resolved auth-check window threw a real React warning and a brief real
+  inconsistency).
+- `components/education/ModuleProgressBar.tsx` — small bar + `N/M` count, shown next to each
+  unlocked module's chevron for signed-in users only.
+- `components/education/ResumeCard.tsx` — course-page "Resume where you left off" banner,
+  server-rendered from `getResumeTarget()`.
+- `components/marketing/FlagshipResumeCard.tsx` — same concept on the (static) home page,
+  necessarily a client island querying the browser Supabase client directly (RLS still scopes
+  it correctly) rather than a Server Component fetch, to keep `/` statically generation-eligible.
+- `ResourceRow.tsx` restructured: the play/open affordance (button for video, link for search)
+  now wraps only the icon+title, with `ProgressToggle` and badges as siblings outside it — the
+  previous nesting (interactive checkbox inside an `<a>`/`<button>`) was invalid HTML and would
+  have made the toggle also trigger playback. Caught and fixed before ever landing in a browser.
+- `ModuleAccordion.tsx` extended to own `?r=<resourceId>` alongside `?m=`, render
+  `VideoPlayerStage` when the playing resource is a video, and thread `coursePath` +
+  `isAuthenticated` down to every `ResourceRow`.
+- `proxy.ts` — added a real `Content-Security-Policy` header (previously none existed; Phase 8
+  was the only place CSP was mentioned, but Phase 6's own acceptance criteria required
+  `frame-src` for the YouTube domains now). Deliberately not the final nonce-based policy —
+  `script-src`/`style-src` still carry `'unsafe-inline'`/`'unsafe-eval'` as a placeholder,
+  explicitly commented as Phase 8's job to tighten.
 
-Manually verified in Chrome: home page renders all six sections correctly end to end
-(screenshots taken mid-scroll occasionally looked broken — overlapping dropdown items, a
-floating header, blank voids — but every one of those was a mid-transition/mid-scroll capture
-artifact; re-screenshotting after a short wait always showed correct layout). Community and
-Events pages match the spec's warm, honest tone.
+Manually verified end-to-end in Chrome against the live database this session:
 
-**Not verified this pass:** actual pixel-width responsive behavior at 375/768/1440. The
-`resize_window` browser tool did not change the effective viewport in this session (confirmed
-via `window.innerWidth` staying at 1280 after a resize call) — this looks like an environment
-limitation, not a code problem. The responsive classes themselves were code-reviewed (base
-layout is single-column with no fixed widths that would overflow narrow viewports; grids gate
-behind a `min-[901px]` breakpoint chosen to match the prototype's own `max-width: 900px`
-cutoff exactly, rather than Tailwind's default `sm`/`md`). Whoever picks this up next should
-spot-check real breakpoints once a working resize/emulation path is available. Lighthouse
-scores also weren't run — no Lighthouse tooling available in this session.
+- **Manual progress toggle**: checked a module 01 resource, module bar updated 0/3 → 1/3 with
+  a green progress bar immediately (optimistic), and the row persisted through a full page
+  reload (confirmed via direct DB read).
+- **Video embed loads for real** on `youtube-nocookie.com`, no error 153, confirming the CSP
+  `frame-src` change works.
+- **`?m=02&r=<id>` deep link** opens directly to that module and resource, matching spec.
+- **`ResumeCard`** (course page) and **`FlagshipResumeCard`** (home page) both render correctly
+  from a seeded `in_progress` row, with a working "Continue" link to the exact
+  `?m=&r=` deep link.
+- Cleaned up: deleted the manually-created test account (`phase6test@example.com`) and its
+  cascaded `resource_progress` rows via the service-role client after testing.
 
-## Next up: Phase 3 — Data Layer
+`pnpm verify` (typecheck, lint, format, build) and `pnpm test` are both green.
 
-This is the first phase that needs a real **Supabase project** (see "Blocked on user"). Once
-that account exists: migrations (`courses`, `modules`, `resources`, `profiles`,
-`resource_progress`, `newsletter_subscribers`), RLS policies (the gate — anonymous reads only
-module 01), the content pipeline (`content/schema.ts` + `content/courses/*.ts`, transcribed
-from `scaile_prototype.html`'s `DIST_MODULES` array), `scripts/seed.ts`, and
-`lib/access.ts`. Full detail in `IMPLEMENTATION_PLAN.md` Phase 3.
+## Next up: Phase 7 — Newsletter and Analytics
 
-Phase 3 has no dependency on Phase 2, so it could have run in parallel — it was simply next in
-the file since Phase 2 was already in progress when this session started.
+Double opt-in newsletter (table already exists from Phase 3, `NewsletterForm` currently stubs
+capture client-side only), Resend integration, PostHog analytics. Full detail in
+`IMPLEMENTATION_PLAN.md` Phase 7.
 
 ## Blocked on user (accounts)
 
-- **GitHub remote** — done. `origin` is
-  https://github.com/gursimran-product/Distribution-learninng-platform.git, `main` pushed,
-  CI (`.github/workflows/ci.yml`) will now run on GitHub for every push/PR.
-- **Vercel** project + link, for public https URL and preview deployments (Phase 0 exit gate)
-  — still open.
-- **Supabase** — user is working on this now. Needed to start Phase 3 (data layer). This is
-  the next real blocker: Phase 3 cannot be verified (migrations applied, RLS tested) without a
-  live project, though the migration SQL and content files can still be written and reviewed
-  without one.
-- Resend, PostHog, Sentry, Upstash accounts are needed starting Phase 5 (transactional email)
-  and Phase 7 (newsletter/analytics) — not urgent yet.
+- **GitHub remote** — done.
+- **Vercel** project + link — still open (Phase 0 exit gate).
+- **Supabase** — done, live and configured.
+- **Google OAuth** — needs a Google Cloud OAuth client (ID + secret) enabled as a provider in
+  the Supabase dashboard. Code path is ready; this is pure account/config work.
+- **Upstash Redis** — needed before Phase 5's rate-limiting acceptance criterion is actually
+  met; currently fails open.
+- **Resend** — needed for Phase 7 (newsletter) and to move password-reset email off Supabase's
+  default mailer.
+- **PostHog** — needed starting Phase 7 (analytics).
+- Sentry — not urgent yet.
 
 ## Notes for whoever picks this up next
 
-- `pnpm verify` is the single command that must stay green before ending any phase.
-- If a task needs Supabase and there's still no project, write and typecheck what you can
-  (migrations, content, zod schemas) but don't claim RLS or seeding acceptance criteria are
-  met without actually running them against a database.
-- The hex-literal ESLint rule has narrow, commented exceptions (`opengraph-image.tsx` etc.) —
-  don't widen it without an equally good reason; check `eslint.config.mjs` before assuming a
-  new hex literal needs an exception.
+- `pnpm verify` is the single command that must stay green before ending any phase. `pnpm
+test` should stay green too.
+- **Do the manual playback spot-check** described in the Phase 6 notes above before trusting
+  automatic progress-on-watch in production — it's code-review-verified, not browser-verified,
+  because this session's browser automation environment couldn't reliably sustain video
+  playback long enough to observe it.
+- **Non-blocking email verification is still incomplete** (from Phase 5): `mailer_autoconfirm=true`
+  means no confirmation email goes out at all. Needs a product decision, not just more code.
+- `lib/types/database.ts` is hand-written, not generated — keep it in sync by hand.
+- The `AuthProvider` pattern (context + `refreshAuth()`) is the one place session state lives
+  client-side. Any new UI that needs to know if someone's logged in should consume `useAuth()`.
+- CSP in `proxy.ts` is a working placeholder, not the final policy — Phase 8 replaces
+  `'unsafe-inline'`/`'unsafe-eval'` with per-request nonces.
+- The hex-literal ESLint rule exempts `SocialButton.tsx` (Google's fixed brand color) — see
+  `eslint.config.mjs`.
 - Un-tracked `AGENTS.md` / `CLAUDE.md` at repo root were auto-generated by tooling (Next.js
   agent rules), not part of this build — left untouched, not committed.

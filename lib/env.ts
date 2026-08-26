@@ -10,10 +10,18 @@ import { z } from 'zod';
  * `pnpm build`, but any code path that actually reads a variable fails loudly
  * with the full list of what is missing.
  */
+// .env.example / .env.local list optional keys with no value, which is ""
+// at runtime, not absent — z.optional() only tolerates undefined, so
+// without this an unset optional var fails validation.
+const optionalSentryDsn = z.preprocess(
+  (value) => (value === '' ? undefined : value),
+  z.string().url().optional(),
+);
+
 const serverSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   RESEND_API_KEY: z.string().min(1),
-  SENTRY_DSN: z.string().url().optional(),
+  SENTRY_DSN: optionalSentryDsn,
   UPSTASH_REDIS_REST_URL: z.string().url(),
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
 });

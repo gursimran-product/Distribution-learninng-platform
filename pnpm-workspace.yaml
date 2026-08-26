@@ -3,8 +3,10 @@
 #                   without it, ESLint import resolution falls back to a
 #                   slower, less accurate JS path.
 #   @sentry/cli   - source map upload at build time.
+#   esbuild       - vitest's transform pipeline; needs its postinstall binary.
 allowBuilds:
   '@sentry/cli': true
+  esbuild: true
   unrs-resolver: true
 
 # Newly published versions are held back by default (supply-chain guard).

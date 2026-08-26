@@ -6,13 +6,20 @@ import { z } from 'zod';
  * so Next.js can statically inline it into the client bundle — destructuring
  * or dynamic access silently yields undefined in the browser.
  */
+function optional(schema: z.ZodString) {
+  // .env.example / .env.local list optional keys with no value, which is
+  // "" at runtime, not absent — z.optional() only tolerates undefined, so
+  // without this every unset optional var fails validation.
+  return z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+}
+
 const publicSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.string().url(),
   NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
-  NEXT_PUBLIC_POSTHOG_KEY: z.string().min(1).optional(),
-  NEXT_PUBLIC_POSTHOG_HOST: z.string().url().optional(),
-  NEXT_PUBLIC_SENTRY_DSN: z.string().url().optional(),
+  NEXT_PUBLIC_POSTHOG_KEY: optional(z.string().min(1)),
+  NEXT_PUBLIC_POSTHOG_HOST: optional(z.string().url()),
+  NEXT_PUBLIC_SENTRY_DSN: optional(z.string().url()),
 });
 
 type PublicEnv = z.infer<typeof publicSchema>;

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 type FormFieldProps = {
   label: string;
   htmlFor: string;
-  error?: string;
+  error?: string | undefined;
   children: ReactNode;
 };
 

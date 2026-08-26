@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { EducationNavDropdown } from '@/components/layout/EducationNavDropdown';
+import { HeaderAuthStatus } from '@/components/auth/HeaderAuthStatus';
 
 const NAV_LINK_CLASS =
   'block rounded-lg px-3.5 py-2.5 text-[13.5px] font-bold tracking-[0.02em] text-ink-dim hover:bg-granite-2 hover:text-ink';
@@ -34,18 +35,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            className="rounded-lg bg-transparent px-3 py-2.5 text-[13.5px] font-bold text-ink-dim hover:bg-granite-2 hover:text-ink"
-          >
-            Sign in
-          </button>
-          <button
-            type="button"
-            className="rounded-[9px] bg-linear-to-br from-violet to-violet-deep px-[18px] py-2.5 text-[13.5px] font-bold text-onaccent hover:brightness-[1.08]"
-          >
-            Start learning
-          </button>
+          <HeaderAuthStatus />
         </div>
       </div>
     </header>

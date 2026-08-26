@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Swoosh } from '@/components/ui/Swoosh';
-import { Button, buttonClasses } from '@/components/ui/Button';
+import { buttonClasses } from '@/components/ui/Button';
+import { HeroStartLearningButton } from '@/components/marketing/HeroStartLearningButton';
 
 export function Hero() {
   return (
@@ -24,7 +25,7 @@ export function Hero() {
           alone.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3.5">
-          <Button type="button">Start learning</Button>
+          <HeroStartLearningButton />
           <Link href="/education" className={buttonClasses('outline')}>
             Browse education
           </Link>
