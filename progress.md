@@ -70,14 +70,15 @@ the file since Phase 2 was already in progress when this session started.
 
 ## Blocked on user (accounts)
 
-The user said they'll create these later. Do not re-ask — just pick this back up once they
-confirm:
-
-- **Vercel** project + link, for public https URL and preview deployments (Phase 0 exit gate).
-- **GitHub remote**, so opening a PR produces a preview deployment (Phase 0 exit gate).
-- **Supabase** — needed to start Phase 3 (data layer). This is the next real blocker: Phase 3
-  cannot be verified (migrations applied, RLS tested) without a live project, though the
-  migration SQL and content files can still be written and reviewed without one.
+- **GitHub remote** — done. `origin` is
+  https://github.com/gursimran-product/Distribution-learninng-platform.git, `main` pushed,
+  CI (`.github/workflows/ci.yml`) will now run on GitHub for every push/PR.
+- **Vercel** project + link, for public https URL and preview deployments (Phase 0 exit gate)
+  — still open.
+- **Supabase** — user is working on this now. Needed to start Phase 3 (data layer). This is
+  the next real blocker: Phase 3 cannot be verified (migrations applied, RLS tested) without a
+  live project, though the migration SQL and content files can still be written and reviewed
+  without one.
 - Resend, PostHog, Sentry, Upstash accounts are needed starting Phase 5 (transactional email)
   and Phase 7 (newsletter/analytics) — not urgent yet.
 

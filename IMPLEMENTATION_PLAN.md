@@ -85,7 +85,7 @@ UPSTASH_REDIS_REST_URL            UPSTASH_REDIS_REST_TOKEN
 
 - [x] `pnpm build` and `pnpm typecheck` pass with zero errors and zero `any`.
 - [ ] The app is reachable at a public https URL. _(blocked: needs Vercel account)_
-- [ ] Opening a PR produces a preview deployment automatically. _(blocked: needs GitHub remote + Vercel link)_
+- [ ] Opening a PR produces a preview deployment automatically. _(GitHub remote is now connected — `origin` is https://github.com/gursimran-product/Distribution-learninng-platform.git, `main` pushed — still blocked on the Vercel link.)_
 - [x] `GET /api/health` returns 200.
 - [x] Security headers (HSTS, nosniff, frame-deny, referrer-policy) present on every response.
 - [x] `SUPABASE_SERVICE_ROLE_KEY` is not readable from the browser bundle (verified by grepping the built output).
