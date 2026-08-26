@@ -72,6 +72,30 @@ export default tseslint.config(
     },
   },
 
+  // ---------------------------------------------------------------------
+  // Phase 1 acceptance criterion (IMPLEMENTATION_PLAN.md): every colour must
+  // come from a design token in app/globals.css. A raw hex literal in a
+  // component is a decision made outside the design system.
+  // ---------------------------------------------------------------------
+  {
+    files: ['app/**/*.tsx', 'components/**/*.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Literal[value=/^#([0-9a-fA-F]{3}){1,2}$/]',
+          message:
+            'Raw hex color literals are not allowed here. Use a design token from app/globals.css (@theme) instead.',
+        },
+        {
+          selector: 'TemplateElement[value.raw=/#([0-9a-fA-F]{3}){1,2}/]',
+          message:
+            'Raw hex color literals are not allowed here. Use a design token from app/globals.css (@theme) instead.',
+        },
+      ],
+    },
+  },
+
   // Config files and scripts are Node-side tooling; relax typed linting.
   {
     files: ['*.mjs', '*.config.{ts,mjs,js}', 'scripts/**/*.ts'],

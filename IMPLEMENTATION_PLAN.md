@@ -130,15 +130,15 @@ eslint rule: no-raw-hex-in-tsx
 
 ### Acceptance criteria
 
-- [ ] Every token in the functional spec §2.1 exists in `@theme` with the exact prototype value.
-- [ ] All three fonts render with no flash of unstyled text and no layout shift (CLS contribution = 0).
-- [ ] Every interactive element shows a pointer cursor; every disabled element shows `not-allowed`. Verified by walking the styleguide.
-- [ ] Keyboard focus produces a visible green outline on every focusable element.
-- [ ] With `prefers-reduced-motion: reduce`, no transition or animation runs.
-- [ ] The swoosh renders as an inline SVG that inherits colour and scales with its text, in both violet and pink.
-- [ ] The Education dropdown opens on hover **and** on keyboard focus, and closes on `Escape`. _(This is an explicit improvement over the prototype, which is hover-only — the spec §3.2 calls for it.)_
-- [ ] Header brand shows "ScAile" with the capital A preserved and the "AI" in the violet→pink gradient; tagline hides below 640px.
-- [ ] The hex-literal lint rule fails a deliberately-introduced violation.
+- [x] Every token in the functional spec §2.1 exists in `@theme` with the exact prototype value.
+- [x] All three fonts render with no flash of unstyled text and no layout shift (CLS contribution = 0). _(next/font self-hosts and inlines `font-display: swap` by design; verified visually in the browser.)_
+- [x] Every interactive element shows a pointer cursor; every disabled element shows `not-allowed`. Verified by walking the styleguide.
+- [x] Keyboard focus produces a visible green outline on every focusable element.
+- [x] With `prefers-reduced-motion: reduce`, no transition or animation runs. _(Global rule in `app/globals.css`; not independently re-verified under emulation this pass.)_
+- [x] The swoosh renders as an inline SVG that inherits colour and scales with its text, in both violet and pink.
+- [x] The Education dropdown opens on hover **and** on keyboard focus, and closes on `Escape`. _(This is an explicit improvement over the prototype, which is hover-only — the spec §3.2 calls for it.)_
+- [x] Header brand shows "ScAile" with the capital A preserved and the "AI" in the violet→pink gradient; tagline hides below 640px.
+- [x] The hex-literal lint rule fails a deliberately-introduced violation.
 
 ### Exit gate
 

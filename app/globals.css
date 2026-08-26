@@ -1,7 +1,93 @@
 @import 'tailwindcss';
 
+@theme {
+  --color-void: #0b0a14;
+  --color-granite: #15121f;
+  --color-granite-2: #1d1930;
+  --color-line: #2c2743;
+  --color-line-soft: #221e38;
+  --color-ink: #f2effa;
+  --color-ink-dim: #a79fc2;
+  --color-ink-faint: #6e6690;
+  --color-violet: #9b7bf0;
+  --color-violet-deep: #7a57d6;
+  --color-green: #4fd8a6;
+  --color-green-deep: #2fae84;
+  --color-pink: #e97fc0;
+  --color-onaccent: #1b1030;
+
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --font-display: var(--font-fraunces);
+  --font-body: var(--font-manrope);
+  --font-mono: var(--font-plex-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--color-void);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  margin: 0 0 10px;
+  color: var(--color-ink);
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0 0 12px;
+  color: var(--color-ink-dim);
+}
+
+button {
+  font-family: var(--font-body);
+}
+
 /*
- * Phase 0: Tailwind is wired up, but no ScAile design tokens live here yet.
- * The full @theme token block (colors, fonts, radii) lands in Phase 1.
- * See ARCHITECTURE.md 9.1.
+ * Design-system guardrail (ARCHITECTURE.md 9.3): every interactive element
+ * shows a pointer cursor, and nothing disabled ever looks clickable. This is
+ * global by design so no component has to opt in.
  */
+button,
+a,
+[role='button'],
+summary,
+select,
+label[for],
+.clickable {
+  cursor: pointer;
+}
+button:disabled,
+[aria-disabled='true'],
+.is-disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
