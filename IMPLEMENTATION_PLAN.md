@@ -65,8 +65,8 @@ Any UI. Any data model. Any auth. Resist the pull to "just start the header."
 ### Deliverables
 
 ```
-package.json (pinned versions) · tsconfig.json (strict) · .eslintrc
-next.config.ts · middleware.ts (headers only) · .env.example
+package.json (pinned versions) · tsconfig.json (strict) · eslint.config.mjs
+next.config.ts · proxy.ts (headers only) · .env.example
 app/layout.tsx (bare) · app/page.tsx (placeholder) · app/api/health/route.ts
 .github/workflows/ci.yml · supabase/ (CLI initialised) · README.md
 ```
@@ -83,12 +83,12 @@ UPSTASH_REDIS_REST_URL            UPSTASH_REDIS_REST_TOKEN
 
 ### Acceptance criteria
 
-- [ ] `pnpm build` and `pnpm typecheck` pass with zero errors and zero `any`.
-- [ ] The app is reachable at a public https URL.
-- [ ] Opening a PR produces a preview deployment automatically.
-- [ ] `GET /api/health` returns 200.
-- [ ] Security headers (HSTS, nosniff, frame-deny, referrer-policy) present on every response.
-- [ ] `SUPABASE_SERVICE_ROLE_KEY` is not readable from the browser bundle (verified by grepping the built output).
+- [x] `pnpm build` and `pnpm typecheck` pass with zero errors and zero `any`.
+- [ ] The app is reachable at a public https URL. _(blocked: needs Vercel account)_
+- [ ] Opening a PR produces a preview deployment automatically. _(blocked: needs GitHub remote + Vercel link)_
+- [x] `GET /api/health` returns 200.
+- [x] Security headers (HSTS, nosniff, frame-deny, referrer-policy) present on every response.
+- [x] `SUPABASE_SERVICE_ROLE_KEY` is not readable from the browser bundle (verified by grepping the built output).
 
 ### Exit gate
 
